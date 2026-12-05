@@ -34,6 +34,7 @@ Frameworks:
 | `experiments/` | Experiment scripts |
 | `results/`, `figures/` | Saved data and figures |
 | `docs/` | Recorded replay of the dashboard for GitHub Pages |
+| `report/` | Final report (PDF) and presentation (PowerPoint) |
 
 To run the dashboard:
 
