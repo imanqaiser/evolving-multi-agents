@@ -47,6 +47,37 @@ python app.py
 
 Then open http://127.0.0.1:5000.
 
+## Experiments
+
+The scripts are in `experiments/`. Model 1 is the first version (five genes, open map). Model 2
+adds body genes, fitness-based partner choice and a homeland for each population.
+
+| Model 1 script | What it checks |
+|---|---|
+| `model1_calibration.py` | Picks the five abundance levels (not an experiment) |
+| `model1_e1_evolution_vs_drift.py` | Do the genes change because of selection, or only by chance? |
+| `model1_e2_scarcity_gradient.py` | Do scarce and plentiful worlds evolve different genes? |
+| `model1_e2_neutral_control.py` | The same runs with genes that have no effect, as a baseline |
+| `model1_e3_plenty_vs_scarcity.py` | A population evolved in plenty meets one evolved in scarcity |
+| `model1_e4_environment_switch.py` | Do the genes follow the environment when it changes halfway? |
+| `model1_e5_genes_and_offspring.py` | Which genes go with having more children? |
+
+`model2_calibration.py` picks the Model 2 settings (not an experiment). The Model 2 experiments
+are all in `model2_experiments.py` and are chosen by name:
+
+| Model 2 experiment | What it checks |
+|---|---|
+| `scarcity_gradient` | Do scarce and plentiful homelands evolve different genes? |
+| `unequal_homelands` | One population has a rich homeland, the other a poor one |
+| `open_map` | Can both populations survive without homelands? |
+| `environment_switch` | Do the genes follow the environment when it changes halfway? |
+| `trade_bonus` | Does a bigger reward for cooperating keep cooperation alive? |
+| `plenty_vs_scarcity` | Evolved populations from rich and poor homelands meet on an open map |
+| `raiders_vs_farmers` | Hand-written raiders on poor land against farmers on rich land |
+| `seed_rule` | What changes when planting a farm needs a seed? |
+
+For example: `python experiments/model2_experiments.py scarcity_gradient`
+
 ## What I learned
 
 - Competition never had to be programmed. Once agents had to gather resources to reproduce, they
