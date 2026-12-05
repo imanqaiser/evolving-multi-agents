@@ -2,6 +2,8 @@
 
 Final project for CIS 5603: Artificial Intelligence (Fall 2026), by Iman Qaiser.
 
+Live replay of the dashboard: https://imanqaiser.github.io/evolving-multi-agents/
+
 ## Research question
 
 In an artificial world where agents need resources to survive, how do different population setups
@@ -33,6 +35,7 @@ Frameworks:
 | `app.py`, `templates/`, `static/` | The dashboard |
 | `experiments/` | Experiment scripts |
 | `results/`, `figures/` | Saved data and figures |
+| `docs/` | Recorded replay of the dashboard for GitHub Pages |
 
 To run the dashboard:
 
