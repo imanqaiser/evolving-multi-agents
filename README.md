@@ -1,65 +1,30 @@
 # Genetic Evolution and Emergent Learning in Multi-Agent Systems
 
-Two populations of agents live on a grid with wild food and farms. Each agent carries genes that set
-how it explores, farms, avoids rivals, cooperates and fights. Agents that survive and gather enough
-food have children, who inherit their parents' genes with crossover and mutation. The project asks
-how resource scarcity changes which traits evolve.
+Final project for CIS 5603: Artificial Intelligence (Fall 2026), by Iman Qaiser.
 
-There are two versions of the model. Model 1 has five genes. Model 2 (`version=2` in `model.py`)
-adds body genes, an explicit fitness function, soil that wears out and a trade bonus.
+## Research question
 
-Model 2 also has an optional seed rule, off by default (`SEED_MODE` in `config.py`): planting a farm
-needs a seed, which agents pick up by eating wild food in the shared land.
+In an artificial world where agents need resources to survive, how do different population setups
+and agent characteristics change the way agents interact, and whether they survive?
 
-## Setup
+## Implementation
 
-Needs Python 3.12 or newer.
+Two populations of agents live on a grid with limited food. Each agent inherits eight genes that
+control how it finds food, farms, and responds to the other population. When agents from the two
+populations meet, each one cooperates or competes. A genetic algorithm evolves the populations:
+fitter agents are more likely to be chosen as partners, children inherit a mix of both parents'
+genes, and mutation adds small random changes.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
+The project went through three versions: a first model with implicit fitness, a second with an
+explicit fitness function and tournament selection, and a final model in which each population has
+its own homeland with shared land in between. Experiments compare worlds from scarce to plentiful,
+each against a version in which genes have no effect on behaviour.
 
-## Run the dashboard
+Frameworks:
 
-```bash
-python app.py
-```
-
-Then open http://127.0.0.1:5000. Choose "Model 2" in the Model menu and press Reset for the
-three-zone map; its "Raiders vs Farmers" start is a hand-set scenario, not an evolved one.
-
-`demo.mp4` is a recording of that scenario (`python analysis/make_demo.py` renders it again).
-`demo_model1.mp4` is a recorded Model 1 run.
-
-## Run the experiments
-
-```bash
-python experiments/e1_drift.py            # Model 1: e1 to e5, one script each
-python experiments/m_experiments.py m2    # Model 2: m0, m2, m3, m4, m5, m7
-python experiments/m_experiments.py m8    # Raiders vs Farmers (hand-set genomes, not evolved)
-python experiments/m_experiments.py m9    # Optional seed rule: off, to start, always
-```
-
-Results are saved in `results/`. They are already in the repository, so this step can be skipped.
-
-## Make the figures
-
-```bash
-python analysis/make_figures.py           # Model 1
-python analysis/make_figures_model2.py    # Model 2, with tables in results/model2/tables/
-```
-
-Figures are saved in `figures/`.
-
-## Tests
-
-```bash
-python -m unittest -v test_reproduction
-```
-
-## Files
+- [Mesa](https://mesa.readthedocs.io) for the agent-based model, inspired by Sugarscape (Epstein and Axtell, 1996)
+- [Flask](https://flask.palletsprojects.com) for the interactive dashboard
+- Python 3.12 or newer
 
 | Path | What it is |
 |---|---|
@@ -67,5 +32,28 @@ python -m unittest -v test_reproduction
 | `config.py` | Every parameter |
 | `app.py`, `templates/`, `static/` | The dashboard |
 | `experiments/` | Experiment scripts |
-| `analysis/` | Figure scripts |
 | `results/`, `figures/` | Saved data and figures |
+
+To run the dashboard:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Then open http://127.0.0.1:5000.
+
+## What I learned
+
+- Competition never had to be programmed. Once agents had to gather resources to reproduce, they
+  evolved to compete in every world, even when cooperation was rewarded.
+- Resources shaped what agents were like (their size, sight, and where they lived), but not how
+  they treated each other.
+- A genetic algorithm does nothing unless fitter agents actually reproduce more than the rest, and
+  a gene cannot evolve if the decision it controls never comes up or costs nothing.
+- Selection has to be balanced against variety. On an open map, one population wiped out the other;
+  giving each a protected homeland let both survive.
+- Results only mean something when they are repeated and compared with a version in which the
+  genes do nothing.
