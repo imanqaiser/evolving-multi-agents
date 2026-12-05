@@ -1,7 +1,5 @@
-// Replay mode for the hosted page. The real dashboard asks a Flask server
-// (app.py) for each timestep. A static site has no server, so this file answers
-// the same three requests from runs that were recorded in advance (data/*.json).
-// dashboard.js is unchanged: it cannot tell the difference.
+// Replay mode for the hosted page: answers dashboard.js's requests from recorded runs
+// (data/*.json), because a static site has no Flask server.
 (function () {
     const LEVELS = [1, 4, 7];
     const DEFAULT_LEVEL = 4;

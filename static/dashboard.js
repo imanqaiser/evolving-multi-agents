@@ -1,13 +1,10 @@
-// Dashboard logic. Flask (app.py) owns the simulation. This file only asks the
-// server for the current state as JSON (see build_state in app.py) and draws it,
-// so the page never has to reload.
+// Dashboard logic: asks the Flask server (app.py) for the state as JSON and draws it.
 
 const COLORS = { A: "#1556b8", B: "#c2560c" };
 const FOOD_EMPTY = [225, 236, 216];  // Depleted patch: pale green (red, green, blue).
 const FOOD_FULL = [61, 139, 61];     // Full patch: deep green.
 const GROUND = "#f3efe6";            // Cells where no food grows.
-// Gene name, label, and what it controls (the same rules as in model.py).
-// The last three exist only in Model 2 (the server lists a run's genes in state.genes).
+// Gene name, label, and what it controls. The last three exist only in Model 2.
 const TRAITS = [
     ["exploratory_tendency", "Exploration", "chance to jump beyond its sight when food nearby is poor"],
     ["risk_tolerance", "Risk tolerance", "chance to fight on instead of backing down"],
@@ -53,11 +50,8 @@ function format(number, digits = 2) {
     return Number(number).toFixed(digits);
 }
 
-// ---------------------------------------------------------------------------
 // Talking to the server
-// ---------------------------------------------------------------------------
 
-// GET when there is no body, POST with JSON when there is one.
 async function callServer(url, body) {
     const options = {};
     if (body !== undefined) {
@@ -113,8 +107,7 @@ function forgetRun() {
 
 // Store a new state from the server, add its new history rows, and redraw.
 function receive(newState) {
-    // A different run_id means the world was reset somewhere else (another tab
-    // or the debug page). Our history belongs to the old world, so start over.
+    // A different run_id means the world was reset somewhere else, so start over.
     if (state && newState.run_id !== state.run_id) {
         forgetRun();
         loadState();
@@ -141,13 +134,9 @@ function showError(error) {
     byId("error-banner").hidden = false;
 }
 
-// ---------------------------------------------------------------------------
 // Run, pause and step
-// ---------------------------------------------------------------------------
 
 // Keep asking the server for more timesteps until paused or everyone is dead.
-// At high speeds several timesteps are run per request, so the browser does
-// not have to redraw more often than about 20 times per second.
 async function run() {
     running = true;
     updateButtons();
@@ -186,9 +175,7 @@ function updateButtons() {
     byId("speed-label").textContent = `${SPEEDS[byId("speed").value]} steps/s`;
 }
 
-// ---------------------------------------------------------------------------
 // Drawing
-// ---------------------------------------------------------------------------
 
 function render() {
     byId("timestep").textContent = state.timestep;
@@ -197,7 +184,6 @@ function render() {
     byId("run-label").textContent = `${place} · seed ${state.seed}` +
         (state.start === "random" ? "" : ` · ${state.start_label}`);
     byId("ended-banner").hidden = state.running;
-    // Model 2 parts of the page (legend entries, extra charts) show only in a Model 2 run.
     document.querySelectorAll(".m2-view").forEach((element) => { element.hidden = state.version !== 2; });
     const menuVersion = Number(byId("model").value);
     const placeChanged = menuVersion === 2 ? Number(byId("level").value) !== state.level
@@ -216,8 +202,7 @@ function render() {
     renderParameters();
 }
 
-// A canvas has its own pixel size, separate from its size on the page.
-// Matching it to the screen (times devicePixelRatio) keeps drawings sharp.
+// Match the canvas pixel size to the screen so drawings stay sharp.
 function prepareCanvas(canvas) {
     const ratio = window.devicePixelRatio || 1;
     const width = canvas.clientWidth;
@@ -238,7 +223,6 @@ function blend(empty, full, fraction) {
 }
 
 // Wild food is green; a farm is tinted with its population's colour.
-// With "Shade soil fertility" ticked, fertile cells show their soil instead.
 function cellColor(row, column) {
     if (state.fertility && byId("soil-toggle").checked) {
         const fertility = state.fertility[row][column];
@@ -253,8 +237,7 @@ function cellColor(row, column) {
     return capacity > 0 ? blend(FOOD_EMPTY, FOOD_FULL, fraction) : GROUND;
 }
 
-// Where to put each agent inside a cell. One agent sits in the middle; more
-// agents are arranged in a 2×2 or 3×3 pattern. Returns the centers and radius.
+// Where to put each agent inside a cell (one in the middle, or a 2×2 / 3×3 pattern).
 function slotsInCell(count, cellSize) {
     const across = count === 1 ? 1 : count <= 4 ? 2 : 3;
     const slotSize = cellSize / across;
@@ -275,7 +258,7 @@ function drawGrid() {
     const cell = width / size;
     const large = cell >= 70; // Big cells (SMALL world) have room for text labels.
 
-    // 1. Barren land, wild food, and farms.
+    // Land, wild food and farms.
     for (let row = 0; row < size; row++) {
         for (let column = 0; column < size; column++) {
             const capacity = state.capacity[row][column];
@@ -291,7 +274,7 @@ function drawGrid() {
         }
     }
 
-    // Model 2: tint the two homelands and mark where the shared land begins and ends.
+    // Model 2: tint the homelands and mark the shared land.
     if (state.zones) {
         const top = state.zones.shared_first * cell;
         const bottom = (state.zones.shared_last + 1) * cell;
@@ -313,7 +296,7 @@ function drawGrid() {
         context.setLineDash([]);
     }
 
-    // 2. Thin grid lines, skipped when cells are too small to need them.
+    // Grid lines.
     if (cell >= 8) {
         context.strokeStyle = "rgba(0, 0, 0, 0.07)";
         context.lineWidth = 1;
@@ -327,7 +310,7 @@ function drawGrid() {
         context.stroke();
     }
 
-    // 3. Group agents by cell so agents sharing a cell do not hide each other.
+    // Group agents by cell.
     cellAgents = {};
     for (const agent of state.agents) {
         const key = agent.position.join(",");
@@ -337,8 +320,7 @@ function drawGrid() {
         cellAgents[key].push(agent);
     }
 
-    // 4. Agents. Low resources make the dot fade; full strength means the
-    //    agent has enough resources to reproduce.
+    // Agents. Low resources make the dot fade.
     for (const key in cellAgents) {
         const [row, column] = key.split(",").map(Number);
         const agents = cellAgents[key];
@@ -374,7 +356,7 @@ function drawGrid() {
         context.setLineDash([]);
     }
 
-    // 5. A red × where an agent died during the latest timestep.
+    // A red × where an agent died this timestep.
     context.strokeStyle = "#b3261e";
     context.lineWidth = Math.max(1.5, cell * 0.06);
     for (const event of events) {
@@ -392,8 +374,7 @@ function drawGrid() {
         }
     }
 
-    // 6. Outline cells where someone was robbed or a farm was raided this
-    //    timestep (pink), or where a fight happened (red).
+    // Outline cells with a robbery or raid (pink) or a fight (red).
     context.lineWidth = Math.max(1.5, Math.min(3, cell * 0.08));
     for (const event of events) {
         if ((event.kind === "compete" || event.kind === "theft") && event.timestep === state.timestep) {
@@ -403,7 +384,7 @@ function drawGrid() {
         }
     }
 
-    // 7. Outline the clicked cell.
+    // Outline the clicked cell.
     if (selectedCell) {
         context.strokeStyle = "#1f2328";
         context.lineWidth = 2;
@@ -578,7 +559,6 @@ function renderInspector() {
             <span class="trait-value">${format(value)}</span>
         </div>`;
     }
-    // Other agents in the same cell, so crowded cells can be explored.
     let cellmates = "";
     if (agent.alive) {
         const others = (cellAgents[agent.position.join(",")] || []).filter((other) => other.id !== agent.id);
@@ -635,8 +615,7 @@ function renderParameters() {
     byId("parameters").innerHTML = html;
 }
 
-// A simple line chart. "lines" is a list of {values, color}. The y axis runs
-// from 0 to yMax (or to the largest value when yMax is not given).
+// A simple line chart. "lines" is a list of {values, color}.
 function drawChart(canvas, lines, yMax) {
     const { context, width, height } = prepareCanvas(canvas);
     const left = 34, right = 8, top = 6, bottom = 16;
@@ -652,7 +631,6 @@ function drawChart(canvas, lines, yMax) {
     const toX = (index) => left + (index / (count - 1)) * plotWidth;
     const toY = (value) => top + plotHeight - (value / yMax) * plotHeight;
 
-    // Axis labels and three light horizontal guide lines.
     context.font = "10px sans-serif";
     context.fillStyle = "#667080";
     context.strokeStyle = "#e2e5ea";
@@ -671,8 +649,7 @@ function drawChart(canvas, lines, yMax) {
     context.fillText(`t${count - 1}`, width - right, height - 3);
     context.textAlign = "start";
 
-    // Very long runs have more points than pixels, so skip some points.
-    // A null value (no data at that timestep) leaves a gap in the line.
+    // Skip points when there are more than pixels. A null value leaves a gap.
     const every = Math.max(1, Math.floor(count / plotWidth));
     for (const line of lines) {
         context.strokeStyle = line.color;
@@ -696,9 +673,7 @@ function drawChart(canvas, lines, yMax) {
     }
 }
 
-// A column's values, with a gap (null) wherever the population had no living
-// agents. The model stores 0 as the average of an empty population, which
-// would look like the gene dropping to zero.
+// A column's values, with a gap (null) where the population had no living agents.
 function whileAlive(population, column) {
     const counts = history[`Population ${population}`] || [];
     return (history[column] || []).map((value, index) => (counts[index] > 0 ? value : null));
@@ -725,8 +700,7 @@ function windowGain(column, window) {
     return values.map((value, index) => value - values[Math.max(0, index - window)]);
 }
 
-// Percentage of "first" among first + second, over a sliding window of steps.
-// Returns null where there was nothing to count (e.g. no contests at all).
+// Percentage of "first" among first + second, over a sliding window (null if nothing to count).
 function rateOverTime(firstColumn, secondColumn, window) {
     const first = history[firstColumn] || [];
     const second = history[secondColumn] || [];
@@ -799,9 +773,7 @@ function drawCharts() {
     }
 }
 
-// ---------------------------------------------------------------------------
 // Clicking and hovering
-// ---------------------------------------------------------------------------
 
 // Convert a mouse position on the canvas into a [row, column] grid cell.
 function cellAt(mouseEvent) {
@@ -863,9 +835,7 @@ function onGridHover(mouseEvent) {
     tooltip.hidden = false;
 }
 
-// ---------------------------------------------------------------------------
-// Start-up: connect buttons, then load the current world.
-// ---------------------------------------------------------------------------
+// Start-up
 
 byId("run-button").addEventListener("click", () => (running ? pause() : run()));
 byId("step-button").addEventListener("click", () => stepSimulation(1).catch(showError));

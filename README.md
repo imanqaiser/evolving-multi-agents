@@ -1,6 +1,6 @@
 # Genetic Evolution and Emergent Learning in Multi-Agent Systems
 
-Final project for CIS 5603: Artificial Intelligence (Fall 2026), by Iman Qaiser.
+Final project for CIS 5603: Artificial Intelligence (Fall 2026).
 
 Live replay of the dashboard: https://imanqaiser.github.io/evolving-multi-agents/
 
@@ -17,9 +17,7 @@ populations meet, each one cooperates or competes. A genetic algorithm evolves t
 fitter agents are more likely to be chosen as partners, children inherit a mix of both parents'
 genes, and mutation adds small random changes.
 
-The project went through three versions: a first model with implicit fitness, a second with an
-explicit fitness function and tournament selection, and a final model in which each population has
-its own homeland with shared land in between. Experiments compare worlds from scarce to plentiful,
+Experiments compare worlds from scarce to plentiful,
 each against a version in which genes have no effect on behaviour.
 
 Frameworks:

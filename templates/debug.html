@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Debug view</title>
-    <!-- CSS controls appearance. The simulation rules are all in model.py. -->
     <style>
         body { font-family: Arial, sans-serif; max-width: 1200px; margin: 30px auto; padding: 0 16px; color: #222; }
         button { padding: 10px 18px; cursor: pointer; }
@@ -36,7 +35,6 @@
     <p><a href="/">← Back to the dashboard</a> · This page and the dashboard share the same world.</p>
     <p>One click = one timestep. Each living agent takes one turn in a shuffled order.</p>
 
-    <!-- Submitting a form calls the matching POST route in app.py. -->
     <form action="/step" method="post">
         <button type="submit" {% if not model.running %}disabled{% endif %}>Next timestep</button>
     </form>
@@ -74,7 +72,6 @@
 
     <div class="layout">
         <div>
-            <!-- Flask's template loops create one HTML row per grid row. -->
             {% if model.world_name == "SMALL" %}
             <table class="grid" aria-label="Simulation grid">
                 {% for row in grid %}
@@ -84,7 +81,6 @@
                         <div class="position">{{ cell.position }}</div>
                         Food: {{ '%.2f' | format(cell.food) }}
                         <div class="note">{% if cell.capacity > 0 %}Patch: max {{ cell.capacity }}{% else %}No growth{% endif %}</div>
-                        <!-- List every occupant so agents cannot hide each other. -->
                         {% for agent in cell.agents %}
                         <span class="agent {{ agent.population }}">{{ agent.name }}</span>
                         {% endfor %}

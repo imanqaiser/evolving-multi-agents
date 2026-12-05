@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Evolving Societies</title>
-    <!-- Appearance is in static/dashboard.css. Drawing and buttons are in static/dashboard.js.
-         The simulation rules are all in model.py. -->
     <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
 </head>
 <body>
@@ -21,7 +19,6 @@
         </div>
     </header>
 
-    <!-- The buttons call functions in dashboard.js, which call the /api routes in app.py. -->
     <section class="controls" aria-label="Simulation controls">
         <div class="control-group">
             <button id="run-button" class="primary" title="Space bar">▶ Run</button>
