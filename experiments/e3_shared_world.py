@@ -1,16 +1,5 @@
-# E3: the question from the proposal slides. A population that evolved in
-# plenty and a population that evolved in scarcity share one world. What happens?
-#
-# Needs E2's saved gene pools. For seed s, the "plenty veterans" are founded
-# from the final gene pool of E2's most plentiful run with seed s, and the
-# "scarcity veterans" from E2's scarcest run with seed s, so the 30 seeds are
-# 30 independently evolved pairs. The pair meets at each of the five levels.
-#   - Even seeds put the plenty veterans in the top half (population A), odd
-#     seeds in the bottom half (population B), so position cannot explain who wins.
-#   - "evolving" runs keep mutation and inheritance as normal.
-#   - "frozen" runs copy every child's genome from its side's founders, so the
-#     outcome reflects only what each side brought with it.
-#
+# E3: a population evolved in plenty and one evolved in scarcity share one world.
+# Uses E2's saved gene pools. Sides alternate by seed. "frozen" runs stop evolution.
 # Run with: python experiments/e3_shared_world.py
 import gzip
 import json

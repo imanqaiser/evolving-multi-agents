@@ -1,21 +1,5 @@
-# Shared code for the experiment scripts: run many headless simulations on all
-# CPU cores and save the results as compressed CSV files in results/.
-#
-# Each run is described by a "spec": a plain dictionary. The keys are
-#   experiment, condition   labels copied into every saved row
-#   level                   abundance level 1-5
-#   seed                    random seed (the run is fully determined by its spec)
-#   steps                   how many timesteps to run (default STEPS)
-#   neutral                 True for the neutral control
-#   overrides               parameter overrides, see SocietyModel
-#   gene_pools              starting gene pools, see SocietyModel
-#   frozen_genomes          True to stop evolution, see SocietyModel
-#   shock                   (timestep, new level): switch abundance level mid-run
-#   keep_lifetimes          True to return one row per dead agent
-#   labels                  extra {column: value} pairs to copy into every row
-#   version                 1 (default) for Model 1, 2 for Model 2 (level is then 1-7)
-#   zones                   True for Model 2's three-zone map (uses the ZONED world)
-#   world                   world name, if not the default for the map
+# Shared code for the experiment scripts: run many simulations on all CPU cores
+# and save the results in results/. Each run is described by a "spec" dictionary (see run_one).
 import json
 import multiprocessing
 import os
@@ -69,8 +53,7 @@ def run_one(spec):
         for position, (column, value) in enumerate(labels.items()):
             lifetimes.insert(position, column, value)
 
-    # "selection_summary": True returns, instead of every lifetime row, how
-    # strongly each gene goes with having offspring (see selection_summary()).
+    # How strongly each gene goes with having offspring.
     selection = None
     if spec.get("selection_summary"):
         selection = selection_summary(pd.DataFrame(model.lifetime_records), model.genes,
@@ -82,9 +65,7 @@ def run_one(spec):
             "encounter_rows": list(model.encounter_rows), "selection": selection}
 
 
-# Selection strength in one run, from the agents born after "born_after" that
-# have died: the rank correlation (Spearman) between each gene and the number
-# of offspring, and the offspring of the fittest quarter against the least fit.
+# Rank correlation between each gene and offspring count, for agents born after "born_after".
 def selection_summary(lives, genes, born_after):
     out = {"agents": 0}
     if len(lives) == 0:

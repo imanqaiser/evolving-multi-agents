@@ -1,17 +1,5 @@
-# E5: what makes a trait advantageous?
-# Uses the lifetime records saved by E2 (one row per dead agent). Offspring
-# count is an agent's realized fitness. For every run and every gene this
-# script measures how the gene relates to offspring count:
-#   - Spearman rank correlation between the gene and offspring count;
-#   - a multiple regression of offspring count on all five genes at once
-#     (genes standardized, so a coefficient is "extra offspring per one
-#     standard deviation of the gene, holding the other genes fixed").
-# Both are computed per run and then averaged across runs in the analysis, so
-# the unit of replication is the run (30 per level), not the agent.
-# Only agents born into the population are used (the founders start with
-# extra resources), and the two populations of a run are pooled.
-# It also saves mean offspring by gene value (five bins) for plotting.
-#
+# E5: which genes go with having more offspring?
+# Uses E2's lifetime records: Spearman correlation and a regression, per run.
 # Run with: python experiments/e5_selection.py     (after e2_gradient.py)
 import os
 

@@ -1,17 +1,6 @@
-# Model 2 calibration pilots. Run BEFORE the Model 2 experiments, on seeds the
-# experiments never use (9000+). Every table printed here is also appended to
-# results/model2/calibration.txt. After that the values in config.MODEL_2 and
-# config.M2_MULTIPLIERS are frozen.
-#
-# Each pilot checks that a MECHANISM works (a gene is not stuck at 0 or 1
-# everywhere, agents keep moving, the populations keep meeting, selection is
-# strong enough to see). None of them looks at which way a result points.
-#
-# Run with: python experiments/m_calibrate.py STAGE
-#   costs      vision cost × body cost × soil recovery, at five multipliers
-#   stakes     reproduction threshold / cost / cooldown
-#   scale      sweep of the abundance multiplier
-#   gate       Gate 1: the three named levels with the frozen settings
+# Model 2 calibration pilots, on seeds the experiments never use (9000+).
+# Tables are appended to results/model2/calibration.txt.
+# Run with: python experiments/m_calibrate.py STAGE   (costs, scale, gate or custom)
 import itertools
 import os
 import sys
@@ -78,8 +67,7 @@ def measure(result):
     for gene in GENES:
         out[SHORT[gene]] = sum(last[f"Population {p}"] * last[f"Population {p} average {gene}"]
                                for p in "AB") / max(1, total)
-    # Selection strength: offspring of the top quarter of fitness against the
-    # bottom quarter, among agents born in the second half that have died.
+    # Offspring of the top fitness quarter against the bottom quarter.
     lives = result["lifetimes"]
     out["top/bottom"] = np.nan
     out["max|rho|"] = np.nan
@@ -97,8 +85,7 @@ def measure(result):
     return out
 
 
-# Run the specs, average the measurements over seeds for each (condition,
-# multiplier), print the table and append it to calibration.txt.
+# Run the specs, average over seeds and append the table to calibration.txt.
 def report(title, specs, columns):
     results = run_batch(specs)
     groups = {}
@@ -133,8 +120,6 @@ if __name__ == "__main__":
     seeds = list(range(9000, 9000 + int(sys.argv[2]) if len(sys.argv) > 2 else 9003))
     specs = []
     if stage == "costs":
-        # Body-gene costs and soil recovery. Looking for: vision and body size
-        # not at the same extreme at every multiplier; agents moving; soil in use.
         for vision_cost, body_cost, recovery in itertools.product([0.01, 0.02, 0.04], [0.1, 0.2], [0.01, 0.02]):
             label = f"vis {vision_cost} body {body_cost} rec {recovery}"
             for multiplier in [0.5, 1.0, 2.0, 4.0, 8.0]:

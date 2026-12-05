@@ -1,9 +1,4 @@
-# E4: environmental shock. Do the genes track the environment, and how fast?
-# Runs last 4,000 timesteps. The two shock conditions switch abundance level
-# at timestep 2,000 (most plentiful -> scarcest, and the reverse). The two
-# constant conditions never switch: they show where the genes would have gone
-# without the shock.
-#
+# E4: environmental shock. The level switches at timestep 2,000. Two control conditions never switch.
 # Run with: python experiments/e4_shock.py
 from common import SEEDS, STEPS, run_batch, save_results
 import config

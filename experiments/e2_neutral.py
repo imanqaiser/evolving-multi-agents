@@ -1,8 +1,4 @@
-# Neutral control at the other four abundance levels (E1 already ran it at the
-# middle level). Population size differs a lot between levels, and smaller
-# populations drift more, so each level's evolved genes are compared with the
-# neutral runs of the same level.
-#
+# Neutral control at the other four levels (E1 ran the middle level).
 # Run with: python experiments/e2_neutral.py
 from common import SEEDS, run_batch, save_results
 import config

@@ -1,8 +1,4 @@
-# E2: the scarcity gradient.
-# All five abundance levels, 30 seeds each. Saves the per-timestep data, one
-# row per dead agent (used by E5), and every run's final gene pools (used by
-# E3 and by the dashboard's "evolved populations" option).
-#
+# E2: the scarcity gradient, five levels, 30 seeds each. Also saves lifetime records and gene pools.
 # Run with: python experiments/e2_gradient.py
 import gzip
 import json
@@ -36,9 +32,7 @@ if __name__ == "__main__":
         json.dump(pools, file)
     print(f"Saved {path}")
 
-    # Two small pools for the dashboard: 300 genomes sampled from all the
-    # scarcest-level runs ("scarcity veterans") and all the most plentiful
-    # ("plenty veterans").
+    # Two small pools for the dashboard.
     sampler = random.Random(0)
     for name, level in [("scarcity_veterans", min(config.ABUNDANCE_MULTIPLIERS)),
                         ("plenty_veterans", max(config.ABUNDANCE_MULTIPLIERS))]:

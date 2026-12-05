@@ -1,19 +1,14 @@
-# The Model 2 experiments. Model 2 = body genes + explicit fitness + soil that
-# wears out + trade bonus (version=2), on the three-zone map (zones=True):
-# two homelands with farms only and shared land with wild food in between.
-# Scarcity is homeland productivity: level 1 (SCARCE) to level 7 (PLENTIFUL).
-#
-# Run one experiment with: python experiments/m_experiments.py NAME
-#   m2   the scarcity gradient: 7 levels, selection and neutral control.
-#        (M1, "evolution or drift", uses m2's runs at levels 1, 4 and 7.)
-#   m7   unequal homelands: one population rich, the other poor, in one world.
-#   m0   competitive exclusion on an OPEN map (no zones): selection vs neutral.
-#   m4   environmental shock: plentiful to scarce and the reverse.
-#   m5   trade bonus: when does cooperation survive?
-#   m3   veterans of plenty against veterans of scarcity on an open map (needs m2).
-#   m8   Raiders vs Farmers: a hand-set (not evolved) starting point, see config.py.
-#   m9   the optional seed rule: seeds off, seeds to start, seeds always.
-#   pools  writes gene_pools/raiders.json and farmers.json for m8 and the dashboard.
+# Model 2 experiments, on the three-zone map unless noted.
+# Run with: python experiments/m_experiments.py NAME
+#   m2   scarcity gradient: 7 levels, selection and neutral control
+#   m7   unequal homelands: one population rich, the other poor
+#   m0   open map (no zones): selection vs neutral
+#   m4   environmental shock
+#   m5   trade bonus
+#   m3   veterans of plenty against veterans of scarcity, open map (needs m2)
+#   m8   Raiders vs Farmers (hand-set genomes)
+#   m9   seed rule
+#   pools  writes the raiders and farmers gene pools
 # Results go to results/model2/. PROCESSES=3 limits the CPU cores used.
 import gzip
 import json
@@ -54,8 +49,7 @@ def round_pool(genomes):
     return [{gene: round(value, 4) for gene, value in genome.items()} for genome in genomes]
 
 
-# The Raiders vs Farmers starting pools: the hand-set genome from config.py
-# plus a little noise on every gene, always from the same seed.
+# Raiders vs Farmers starting pools: the genome from config.py plus noise.
 def make_scenario_pools():
     sampler = random.Random(config.SCENARIO_POOL_SEED)
     for name, base in [("raiders", config.RAIDER_GENOME), ("farmers", config.FARMER_GENOME)]:
@@ -66,8 +60,7 @@ def make_scenario_pools():
         path = os.path.join(GENE_POOLS, f"{name}.json")
         save_gene_pool(path, pool)
         print(f"Saved {path}")
-    # For the dashboard's "evolved" option: a sample of the agents alive at the
-    # end of m2's runs at the scarcest and the most plentiful level.
+    # For the dashboard: a sample of the agents alive at the end of m2's scarce and plentiful runs.
     with gzip.open(os.path.join(FOLDER, "m2_gene_pools.json.gz"), "rt") as file:
         evolved = json.load(file)
     for name, level in [("m2_scarcity_veterans", SCARCE), ("m2_plenty_veterans", PLENTIFUL)]:
@@ -151,9 +144,7 @@ if __name__ == "__main__":
                     specs.append(zoned("M5", f"bonus {bonus}", level, seed, selection_summary=False,
                                        overrides={"TRADE_BONUS": bonus}, labels={"bonus": bonus}))
     elif name == "m3":
-        # Veterans come from m2: for seed s, the "plenty veterans" are a final
-        # population of m2's PLENTIFUL run with seed s, the "scarcity veterans"
-        # one of its SCARCE run. They meet on an open map at three levels.
+        # Veterans come from m2's final populations with the same seed.
         with gzip.open(os.path.join(FOLDER, "m2_gene_pools.json.gz"), "rt") as file:
             pools = json.load(file)
 
@@ -171,10 +162,7 @@ if __name__ == "__main__":
                         gene_pools={plenty_side: veterans(PLENTIFUL, seed), scarcity_side: veterans(SCARCE, seed)},
                         labels={"plenty_side": plenty_side}))
     elif name == "m8":
-        # Raiders vs Farmers (hand-set genomes, not evolved). The sides alternate
-        # as in m7: even seeds make A the rich side. A fourth condition, "random"
-        # (random genes, same unequal homelands), is m7's "selection" runs: the
-        # settings are identical, so the figures read them from m7's results.
+        # Sides alternate as in m7. The "random" condition is read from m7's results.
         raiders = load_gene_pool(os.path.join(GENE_POOLS, "raiders.json"))
         farmers = load_gene_pool(os.path.join(GENE_POOLS, "farmers.json"))
         for seed in SEEDS:
@@ -191,8 +179,7 @@ if __name__ == "__main__":
                                    overrides={"HOMELAND_LEVELS": levels},
                                    labels={"rich_side": rich, "raider_side": raider_side}))
     elif name == "m9":
-        # Planting needs a seed (config.SEED_MODE). All three conditions start
-        # both populations in the same rows next to the shared land.
+        # All three conditions start next to the shared land.
         for level in NAMED.values():
             for seed in SEEDS:
                 for condition, mode in [("seeds off", "off"), ("seeds to start", "start"), ("seeds always", "always")]:
@@ -202,9 +189,7 @@ if __name__ == "__main__":
         raise SystemExit(f"Unknown experiment: {name}")
 
     print(f"{name}: {len(specs)} runs", flush=True)
-    # TIME_LIMIT=150 (seconds) runs as many of the remaining runs as fit, keeps
-    # each finished run in results/model2/parts/, and stops. Repeat the same
-    # command until it reports that every run is done; then it saves as usual.
+    # TIME_LIMIT=150 runs what fits in that many seconds and keeps finished runs in parts/. Repeat until done.
     limit = float(os.environ.get("TIME_LIMIT", 0))
     if limit:
         results = run_resumable(name, specs, limit)
@@ -217,9 +202,7 @@ if __name__ == "__main__":
     save_results(name, results, FOLDER)
 
     if name == "m2":
-        # Final gene pools of the selection runs at the three named levels:
-        # {level: {seed: {"A": [...], "B": [...]}}}. Used by m3, the trait-space
-        # figure and the dashboard's "evolved populations" option.
+        # Final gene pools at the three named levels, used by m3 and the dashboard.
         pools = {}
         for result in results:
             spec = result["spec"]
