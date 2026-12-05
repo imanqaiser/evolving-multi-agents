@@ -1,5 +1,7 @@
-# E2: the scarcity gradient, five levels, 30 seeds each. Also saves lifetime records and gene pools.
-# Run with: python experiments/e2_gradient.py
+# Model 1, experiment 2: the scarcity gradient.
+# Question: do scarce and plentiful worlds evolve different genes?
+# Runs all five abundance levels. Also saves one row per dead agent (used by experiment 5)
+# and the final gene pools (used by experiment 3 and the dashboard).
 import gzip
 import json
 import os

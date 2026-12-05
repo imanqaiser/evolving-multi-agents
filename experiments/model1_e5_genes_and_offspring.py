@@ -1,6 +1,7 @@
-# E5: which genes go with having more offspring?
-# Uses E2's lifetime records: Spearman correlation and a regression, per run.
-# Run with: python experiments/e5_selection.py     (after e2_gradient.py)
+# Model 1, experiment 5: genes and offspring.
+# Question: which genes go with having more children?
+# No new simulations: uses the dead-agent records from experiment 2 and measures, per run,
+# the rank correlation and a regression between each gene and the number of offspring.
 import os
 
 import numpy as np

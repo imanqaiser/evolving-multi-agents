@@ -1,3 +1,4 @@
+# Flask dashboard for watching one simulation live. Start with: python app.py
 import json
 import os
 
@@ -96,7 +97,7 @@ def reset_model(
             try:
                 gene_pools[population] = load_pool(pool_name)
             except FileNotFoundError:
-                return f"gene_pools/{pool_name}.json is missing. Run: python experiments/m_experiments.py pools"
+                return f"gene_pools/{pool_name}.json is missing. Run: python experiments/model2_experiments.py gene_pools"
     if version == 2:
         try:
             level = (

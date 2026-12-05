@@ -1,6 +1,8 @@
-# Model 2 calibration pilots, on seeds the experiments never use (9000+).
-# Tables are appended to results/model2/calibration.txt.
-# Run with: python experiments/m_calibrate.py STAGE   (costs, scale, gate or custom)
+# Model 2 calibration (not an experiment).
+# Pilot runs used to pick the body costs, soil rates and the seven abundance levels.
+# Each stage checks that the mechanics work: agents move, the populations meet and
+# selection is visible. The stage is the first argument: costs, scale, levels or custom.
+# Uses seeds 9000+. Tables are appended to results/model2/calibration.txt.
 import itertools
 import os
 import sys
@@ -11,7 +13,7 @@ from common import RESULTS, STEPS, run_batch
 import config
 
 FOLDER = os.path.join(RESULTS, "model2")
-ZONES = os.environ.get("ZONES") == "1"   # ZONES=1 python m_calibrate.py ... pilots the three-zone map.
+ZONES = os.environ.get("ZONES") == "1"   # ZONES=1 python model2_calibration.py ... pilots the three-zone map.
 GENES = config.GENES + config.BODY_GENE_NAMES + (config.ZONE_GENE_NAMES if ZONES else [])
 SHORT = {"exploratory_tendency": "expl", "risk_tolerance": "risk", "sociability": "soc",
          "cooperative_tendency": "coop", "farming_tendency": "farm", "vision": "vis", "body_size": "body", "expansion": "expa"}
@@ -129,7 +131,7 @@ if __name__ == "__main__":
         report("Body costs and soil recovery", specs, ["agents", "smaller", "both", "enc/100", "move", "soil",
                                                          "vis", "body", "farm", "gens"])
     elif stage == "custom":
-        # python m_calibrate.py custom SEEDS "NAME=value,..." mult mult ...   (NAME neutral=1 for the control)
+        # python model2_calibration.py custom SEEDS "NAME=value,..." mult mult ...   (NAME neutral=1 for the control)
         settings = {}
         neutral = False
         for item in sys.argv[3].split(","):
@@ -154,11 +156,11 @@ if __name__ == "__main__":
                 specs.append(pilot_spec("frozen settings", multiplier, seed))
                 specs.append(pilot_spec("frozen settings, neutral", multiplier, seed, neutral=True))
         report("Abundance multiplier sweep", specs, BASIC + SELECTION)
-    elif stage == "gate":
+    elif stage == "levels":
         for name, level in config.M2_NAMED_LEVELS.items():
             for seed in seeds:
                 for neutral in [False, True]:
                     spec = pilot_spec(f"{name} (level {level})" + (", neutral" if neutral else ""),
                                       config.M2_MULTIPLIERS[level], seed, neutral=neutral)
                     specs.append(spec)
-        report("Gate 1", specs, BASIC + ["top", "bottom"] + SELECTION)
+        report("The three named levels", specs, BASIC + ["top", "bottom"] + SELECTION)

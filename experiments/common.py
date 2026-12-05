@@ -1,5 +1,5 @@
-# Shared code for the experiment scripts: run many simulations on all CPU cores
-# and save the results in results/. Each run is described by a "spec" dictionary (see run_one).
+# Shared code for all experiment scripts: runs many simulations in parallel and saves
+# the results as CSV files in results/. Each run is described by a "spec" dictionary (see run_one).
 import json
 import multiprocessing
 import os
@@ -33,10 +33,10 @@ def run_one(spec):
         gene_pools=spec.get("gene_pools"), frozen_genomes=spec.get("frozen_genomes", False),
         record_every=RECORD_EVERY, version=spec.get("version", 1),
     )
-    shock = spec.get("shock")
+    switch = spec.get("switch")
     for _ in range(spec.get("steps", STEPS)):
-        if shock and model.steps == shock[0]:
-            model.set_environment(shock[1])
+        if switch and model.steps == switch[0]:
+            model.set_environment(switch[1])
         model.step()
 
     labels = {"experiment": spec["experiment"], "condition": spec["condition"],

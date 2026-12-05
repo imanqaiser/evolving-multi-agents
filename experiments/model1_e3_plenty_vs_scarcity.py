@@ -1,6 +1,8 @@
-# E3: a population evolved in plenty and one evolved in scarcity share one world.
-# Uses E2's saved gene pools. Sides alternate by seed. "frozen" runs stop evolution.
-# Run with: python experiments/e3_shared_world.py
+# Model 1, experiment 3: plenty against scarcity.
+# Question: what happens when a population that evolved in plenty and one that evolved
+# in scarcity share one world?
+# Starts from experiment 2's final gene pools. The two sides swap halves by seed, and
+# "frozen" runs stop evolution so only the starting genes matter.
 import gzip
 import json
 import os

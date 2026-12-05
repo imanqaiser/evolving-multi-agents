@@ -1,3 +1,5 @@
+# The simulation: SocietyAgent (one agent and its decisions) and SocietyModel (the world,
+# confrontations, farming, reproduction and data collection). Built on Mesa.
 import mesa
 from mesa.datacollection import DataCollector
 
@@ -728,7 +730,7 @@ class SocietyModel(mesa.Model):
             return self.overrides[name]
         return getattr(config, name)
 
-    # Switch abundance level mid-run (shock experiment).
+    # Switch abundance level mid-run (environment switch experiment).
     def set_environment(self, name_or_level):
         if self.version == 2:
             name_or_level = config.model2_environment_name(name_or_level)

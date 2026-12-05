@@ -1,5 +1,7 @@
-# Calibration of the abundance levels, on seeds the experiments never use (9000+).
-# Run with: python experiments/calibrate.py
+# Model 1 calibration (not an experiment).
+# Tries different food multipliers and prints how many agents survive at each one.
+# The five abundance levels in config.py were picked from this table.
+# Uses seeds 9000+, which the experiments never use.
 import sys
 
 import numpy as np

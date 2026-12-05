@@ -1,5 +1,6 @@
-# Neutral control at the other four levels (E1 ran the middle level).
-# Run with: python experiments/e2_neutral.py
+# Model 1, experiment 2: neutral control.
+# The same control as experiment 1 (genes do not affect behaviour) at the other four
+# abundance levels, so every level of the gradient has its own baseline.
 from common import SEEDS, run_batch, save_results
 import config
 

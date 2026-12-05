@@ -1,4 +1,5 @@
-# Coordinates are (row, column).
+# Every parameter of the simulation: worlds, genes, costs, abundance levels and the
+# Model 2 settings. Coordinates are (row, column).
 SEED = 42
 DEFAULT_ENVIRONMENT = "ABUNDANT"
 DEFAULT_WORLD = "SMALL"
@@ -46,7 +47,7 @@ FARM_ABANDON_STEPS = 10    # A farm nobody from its population works for this lo
 FARMS_ENABLED = True       # False = wild food only.
 
 # Abundance levels: wild regrowth and farm growth are the base value times a multiplier.
-# Level 1 is the scarcest. The multipliers come from experiments/calibrate.py.
+# Level 1 is the scarcest. The multipliers come from experiments/model1_calibration.py.
 BASE_REGENERATION = 0.15  # Wild food regrown per patch per timestep at multiplier 1.
 BASE_FARM_GROWTH = 0.7    # Farm food grown per farm per timestep at multiplier 1.
 ABUNDANCE_MULTIPLIERS = {1: 0.6, 2: 1.0, 3: 1.6, 4: 2.5, 5: 4.0}

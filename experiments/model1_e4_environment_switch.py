@@ -1,5 +1,7 @@
-# E4: environmental shock. The level switches at timestep 2,000. Two control conditions never switch.
-# Run with: python experiments/e4_shock.py
+# Model 1, experiment 4: environment switch.
+# Question: do the genes follow the environment when it changes, and how fast?
+# The abundance level switches halfway (plentiful to scarce, and the reverse).
+# Two control conditions never switch.
 from common import SEEDS, STEPS, run_batch, save_results
 import config
 
@@ -17,7 +19,7 @@ if __name__ == "__main__":
             spec = {"experiment": "E4", "condition": condition, "level": start, "seed": seed,
                     "steps": 2 * STEPS}
             if after is not None:
-                spec["shock"] = (STEPS, after)
+                spec["switch"] = (STEPS, after)
             specs.append(spec)
     print(f"E4: {len(specs)} runs")
     save_results("e4", run_batch(specs))

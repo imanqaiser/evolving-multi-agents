@@ -1,5 +1,7 @@
-# E1: evolution or drift? Selection runs against the neutral control at the middle level.
-# Run with: python experiments/e1_drift.py
+# Model 1, experiment 1: evolution or drift?
+# Question: do the genes change because of selection, or only by chance?
+# Normal runs are compared with a neutral control (genes are inherited but do not
+# affect behaviour) at the middle abundance level.
 from common import SEEDS, run_batch, save_results
 import config
 
